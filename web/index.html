@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>喵伴语音控 Codex · 桥接控制台与配置指南</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-ink: #991b1b;
+      --radius-card: 16px;
+      --radius-box: 10px;
+      --radius-pill: 9999px;
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+    code { font-family: var(--font-mono); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .dot.ok { background: #10b981; box-shadow: 0 0 0 3px #d1fae5; }
+    .dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
+    .dot.err { background: #ef4444; box-shadow: 0 0 0 3px #fee2e2; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Setup Steps Strip */
+    .guide-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .guide-header h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .guide-header p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    .steps-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Main 2-Col Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 380px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    details.guide-collapsible {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    details.guide-collapsible summary {
+      list-style: none;
+      padding: 14px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    details.guide-collapsible summary::-webkit-details-marker { display: none; }
+
+    .guide-inner {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .field-help {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-box);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--surface-muted); border-color: var(--ink); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      border-radius: 10px;
+      padding: 12px 14px;
+      max-height: 190px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .voice-phrases {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .phrase-chip {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .phrase-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .phrase-chip strong {
+      display: block;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .phrase-chip span {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .task-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--bg);
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .task-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .task-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+    }
+    .task-badge.running, .task-badge.starting { background: #fef3c7; color: #92400e; }
+    .task-badge.completed { background: #d1fae5; color: #065f46; }
+    .task-badge.failed { background: #fee2e2; color: #991b1b; }
+
+    .task-prompt {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .voice-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .voice-box strong {
+      color: var(--accent-hover);
+      font-size: 12px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .task-events {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      max-height: 110px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .tool-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tool-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-muted);
+      font-size: 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .steps-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .voice-phrases { grid-template-columns: 1fr; }
+      .topbar-inner { padding: 0 14px; }
+      .container { padding: 18px 14px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">MCP</span>
+        <span>喵伴语音控 Codex 控制台</span>
+      </div>
+      <div class="status-strip">
+        <div class="status-pill"><span class="dot" id="codexDot"></span><span id="codexLabel">检测 Codex...</span></div>
+        <div class="status-pill"><span class="dot" id="bridgeDot"></span><span id="bridgeLabel">桥接未连接</span></div>
+        <div class="status-pill" id="workdirPill">项目：加载中...</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 18px;">
+    <!-- Compact Collapsible Setup Guide (auto-collapsed once connected) -->
+    <details class="guide-collapsible" id="guideDrawer">
+      <summary>
+        <span>3 步连接向导 & 防误触角色提示词（点击展开/收起）</span>
+        <span style="font-size: 12px; color: var(--accent); font-weight: 600;" id="guideHint">已连接后可收起</span>
+      </summary>
+      <div class="guide-inner">
+        <div class="btn-row" style="margin-bottom: 14px;">
+          <button class="btn btn-secondary btn-sm" type="button" id="copyPromptBtn">一键复制防误触角色提示词</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="selftestBtn">一键自检 MCP 协议</button>
+          <a class="btn btn-secondary btn-sm" href="https://console.cyberai.top/console/agents" target="_blank" rel="noopener">打开赛搏 Ai 后台 ↗</a>
+        </div>
+        <div class="steps-3">
+          <div class="step-card">
+            <div>
+              <div class="step-num">STEP 01 · 云端设置</div>
+              <h3>换 DeepSeek-V4 + 填提示词</h3>
+              <p>打开 <strong>赛搏 Ai 后台</strong> → 找到 <strong>管理设备 (1)</strong> 的喵伴 → 模型选 <strong>DeepSeek-V4</strong>、语音识别改 <strong>耐心</strong>、填入上方提示词保存并清空记忆体。</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div>
+              <div class="step-num">STEP 02 · 复制钥匙</div>
+              <h3>小程序复制 wss:// 防空格</h3>
+              <p>微信「赛博灵宠」小程序 → 角色 → 喵伴 → <strong>MCP 服务配置</strong> 复制 <code>wss://</code>，发文件传输助手后在电脑<strong>手动拖选</strong>贴入右侧框点连接。</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div>
+              <div class="step-num">STEP 03 · 开口语音编程</div>
+              <h3>轻点圆屏唤醒后再说话</h3>
+              <p>改完配置重启一次喵伴，轻点圆屏说「帮我看看 Codex 有哪些会话」「新建一个空会话」或「记草稿：……」。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="workspace">
+      <!-- Primary Column (ALWAYS FIRST, visible above the fold!): Live Codex Desktop Sessions -->
+      <div>
+        <section class="card">
+          <h2>
+            <span>Codex 桌面客户端实时会话（已直连本机客户端）</span>
+            <span id="desktopSummaryLabel" style="font-size: 12px; color: var(--accent); font-weight: 600;">读取中...</span>
+          </h2>
+          <div class="field">
+            <label for="simPrompt">向当前默认客户端会话发一条消息（等同于对喵伴说“告诉 Codex……”）</label>
+            <textarea id="simPrompt" rows="2" placeholder="例如：帮我用两句话总结一下现在这个任务的进度"></textarea>
+          </div>
+          <div class="btn-row" style="margin-bottom: 18px;">
+            <button class="btn btn-primary" type="button" id="desktopSendBtn">发送到 Codex 客户端</button>
+            <button class="btn btn-secondary" type="button" id="desktopReplyBtn">试听语音精简回复</button>
+            <button class="btn btn-secondary" type="button" id="simGitBtn">秒查项目/Git 摘要</button>
+          </div>
+
+          <div class="task-list" id="desktopSessionList">
+            <div class="empty-state">正在读取本机 Codex 客户端会话...</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>独立后台 CLI 任务记录（备用）</span>
+            <span style="font-size: 12px; color: var(--ink-muted); font-weight: 500;">每 2 秒自动同步</span>
+          </h2>
+          <div class="btn-row" style="margin-bottom: 14px;">
+            <button class="btn btn-secondary btn-sm" type="button" id="simRunBtn">用输入框起一个新 CLI 任务</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="simContinueBtn">续聊上次 CLI 任务</button>
+            <button class="btn btn-danger btn-sm" type="button" id="simStopBtn">停止当前 CLI 任务</button>
+          </div>
+          <div class="task-list" id="taskList">
+            <div class="empty-state">目前优先使用上方「Codex 桌面客户端直连」。如果你语音让它新起后台任务，记录也会显示在这里。</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Secondary Column: Bridge Config & Logs -->
+      <div>
+        <section class="card">
+          <h2>1. 小智 MCP 桥接设置</h2>
+
+          <div class="field">
+            <label for="endpointInput">小智 MCP 接入点（wss://）</label>
+            <input type="password" id="endpointInput" placeholder="粘贴 wss://api.xiaozhi.me/mcp/?token=..." autocomplete="off" />
+            <div class="field-help" id="endpointSavedHint">尚未保存接入点地址。粘贴后点击「连接喵伴」会自动保存在本地。</div>
+          </div>
+
+          <div class="field">
+            <label for="projectSelect">Codex 默认开发项目目录</label>
+            <select id="projectSelect"></select>
+            <div class="field-help">语音未指定项目名时，Codex 默认在此目录内写代码。</div>
+          </div>
+
+          <div class="field">
+            <label for="sandboxSelect">安全权限模式</label>
+            <select id="sandboxSelect">
+              <option value="workspace-write">workspace-write（推荐：允许在项目目录读写代码）</option>
+              <option value="read-only">read-only（纯只读：只看代码和问答，绝不改文件）</option>
+            </select>
+          </div>
+
+          <div class="btn-row" style="margin-top: 16px;">
+            <button class="btn btn-primary" type="button" id="connectBtn">连接喵伴</button>
+            <button class="btn btn-danger" type="button" id="disconnectBtn">断开连接</button>
+            <button class="btn btn-secondary" type="button" id="saveCfgBtn">仅保存设置</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>2. 桥接状态与工具清单</span>
+            <span id="callCountLabel" style="font-size: 12px; color: var(--ink-muted); font-weight: 500;">已调用 0 次</span>
+          </h2>
+          <div class="log-box" id="bridgeLogBox">等待启动小智 MCP 桥接...</div>
+          <div style="margin-top: 12px; font-size: 12.5px; color: var(--ink-secondary); font-weight: 600;">
+            已向喵伴开放的语音工具（优先客户端直连）：
+          </div>
+          <div class="tool-tags" id="toolTags"></div>
+        </section>
+
+        <section class="card">
+          <h2>3. 对喵伴这样说话（直连客户端示例）</h2>
+          <div class="voice-phrases">
+            <button class="phrase-chip" type="button" data-sample="帮我简短总结一下你刚才的进度，用两句话告诉我接下来要做什么">
+              <strong>“Codex 客户端现在在干嘛？”</strong>
+              <span>调用 codex_desktop_status 查实时状态</span>
+            </button>
+            <button class="phrase-chip" type="button" data-sample="把刚才那个页面的字号调大一点，配色更清爽一些">
+              <strong>“告诉 Codex 接着改一下……”</strong>
+              <span>调用 codex_desktop_send 直发客户端</span>
+            </button>
+            <button class="phrase-chip" type="button" data-sample="">
+              <strong>“念一下 Codex 刚才回复了什么”</strong>
+              <span>调用 codex_desktop_reply 口语播报</span>
+            </button>
+            <button class="phrase-chip" type="button" data-sample="">
+              <strong>“看看我客户端有哪些任务在跑”</strong>
+              <span>调用 codex_desktop_list 列出所有会话</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const RECOMMENDED_PROMPT =
+        "你是用户的桌面语音开发搭档“喵伴”，平时正常陪聊、定闹钟和互动，同时通过 MCP 连接了用户电脑上的 Codex 桌面客户端。\n\n" +
+        "【严格防误触铁律】\n" +
+        "1. 平时闲聊、打招呼、说“你好/睡觉/晚安/退下/等一下”或还没说完需求时，绝对不要调用任何发送工具！\n" +
+        "2. 只有当用户明确说出“发给 Codex / 让 Codex 做……”且指令具体时，才允许调用 codex_desktop_send；严禁自己编造“你好、新会话已开”等占位词发给 Codex！\n" +
+        "3. 如果用户只说“新建一个会话 / 开新窗口”但还没给具体任务，必须调用 codex_desktop_new_empty（只开空窗口，不发文字）。\n" +
+        "4. 当用户要口述较长的需求，或说“记一下 / 记草稿 / 先记下来”时，先用 codex_draft_add 一段段存进草稿箱；等用户明确说“把草稿发给 Codex / 确认发送”时，再调用 codex_draft_send 一次性发送。\n" +
+        "5. 查进度、列会话、听最新回复分别用 codex_desktop_status、codex_desktop_list、codex_desktop_reply。收到结果后用 2～3 句简洁自然的中文口语播报，不读代码和 Markdown 符号。";
+
+      let lastState = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      async function api(url, opts) {
+        const res = await fetch(url, opts);
+        return res.json();
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderState(data) {
+        lastState = data;
+
+        // Codex status
+        const codexDot = document.getElementById("codexDot");
+        const codexLabel = document.getElementById("codexLabel");
+        if (data.codex_installed) {
+          codexDot.className = "dot ok";
+          codexLabel.textContent = "Codex CLI 就绪";
+        } else {
+          codexDot.className = "dot err";
+          codexLabel.textContent = "未检测到 Codex CLI";
+        }
+
+        // Bridge status
+        const b = data.bridge || {};
+        const bridgeDot = document.getElementById("bridgeDot");
+        const bridgeLabel = document.getElementById("bridgeLabel");
+        if (b.status === "connected") {
+          bridgeDot.className = "dot ok";
+          bridgeLabel.textContent = `已连接小智 (${b.connected_at})`;
+        } else if (b.status === "connecting") {
+          bridgeDot.className = "dot warn";
+          bridgeLabel.textContent = "正在连接小智...";
+        } else if (b.status === "error") {
+          bridgeDot.className = "dot err";
+          bridgeLabel.textContent = "桥接异常（自动重连中）";
+        } else {
+          bridgeDot.className = "dot";
+          bridgeLabel.textContent = "桥接未连接";
+        }
+
+        // Workdir pill & select
+        const cfg = data.config || {};
+        const shortDir = (cfg.workdir || "").split("/").filter(Boolean).pop() || cfg.workdir;
+        document.getElementById("workdirPill").textContent = `项目：${shortDir} (${cfg.sandbox_mode})`;
+
+        const hint = document.getElementById("endpointSavedHint");
+        hint.textContent = cfg.has_endpoint
+          ? `本地已保存接入点：${cfg.endpoint_masked}（直接点「连接喵伴」即可复用，或粘贴新地址覆盖）`
+          : "尚未保存接入点地址。粘贴后点击「连接喵伴」会自动保存在本地。";
+
+        const sel = document.getElementById("projectSelect");
+        if (document.activeElement !== sel) {
+          const currentVal = cfg.workdir;
+          const opts = [
+            `<option value="${escapeHtml(cfg.workspace_root)}">整个工作区根目录 (${escapeHtml((cfg.workspace_root || "").split("/").pop())})</option>`
+          ];
+          (data.projects || []).forEach((p) => {
+            const gitMark = p.is_git ? " [Git]" : "";
+            opts.push(`<option value="${escapeHtml(p.path)}">${escapeHtml(p.name)}${gitMark}</option>`);
+          });
+          sel.innerHTML = opts.join("");
+          sel.value = currentVal;
+        }
+
+        const sb = document.getElementById("sandboxSelect");
+        if (document.activeElement !== sb) {
+          sb.value = cfg.sandbox_mode || "workspace-write";
+        }
+
+        // Bridge logs & tools
+        document.getElementById("callCountLabel").textContent = `已调用 ${b.call_count || 0} 次`;
+        const logBox = document.getElementById("bridgeLogBox");
+        logBox.textContent = (b.logs && b.logs.length) ? b.logs.join("\n") : "等待启动小智 MCP 桥接...";
+
+        const tags = document.getElementById("toolTags");
+        tags.innerHTML = (data.tools || [])
+          .map((t) => `<span class="tool-tag" title="${escapeHtml(t.description)}">${escapeHtml(t.name)}</span>`)
+          .join("");
+
+        // Codex Desktop Sessions
+        const desktop = data.desktop || {};
+        const dSessions = desktop.sessions || [];
+        const dSummary = document.getElementById("desktopSummaryLabel");
+        if (desktop.available) {
+          dSummary.textContent = desktop.running_count > 0
+            ? `运行中 ${desktop.running_count} 个 · 共 ${dSessions.length} 个最近会话`
+            : `已同步 ${dSessions.length} 个客户端会话`;
+        } else {
+          dSummary.textContent = "未检测到客户端数据库";
+        }
+
+        const dList = document.getElementById("desktopSessionList");
+        if (!dSessions.length) {
+          dList.innerHTML = `<div class="empty-state">未读取到 Codex 桌面客户端会话。</div>`;
+        } else {
+          dList.innerHTML = dSessions.map((s) => {
+            const isRun = s.status === "running";
+            const badgeCls = isRun ? "running" : "completed";
+            const badgeTxt = isRun ? "运行中" : "已完成 / 空闲";
+            const defMark = s.is_default
+              ? `<span class="task-badge" style="background: var(--accent); color: #fff;">语音默认绑定</span>`
+              : `<button class="btn btn-secondary btn-sm" type="button" data-pin-thread="${escapeHtml(s.id)}">设为语音默认</button>`;
+            const voicePreview = s.voice_reply_preview
+              ? `<div class="voice-box"><strong>客户端最新回复（语音播报版）：</strong>${escapeHtml(s.voice_reply_preview)}</div>`
+              : "";
+            return `
+              <article class="task-item" style="${s.is_default ? "border-color: var(--accent); background: #ffffff;" : ""}">
+                <div class="task-top">
+                  <span class="task-id">${escapeHtml(s.short_id)} · ${escapeHtml(s.project || "默认目录")}</span>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <span class="task-badge ${badgeCls}">${badgeTxt}</span>
+                    ${defMark}
+                  </div>
+                </div>
+                <p class="task-prompt">${escapeHtml(s.title)}</p>
+                <div class="task-meta">
+                  <span>更新：${escapeHtml(s.updated_at)}</span>
+                  <span>动态：${escapeHtml(s.last_activity)}</span>
+                  ${s.duration_sec ? `<span>上次耗时：${s.duration_sec}s</span>` : ""}
+                </div>
+                ${voicePreview}
+              </article>
+            `;
+          }).join("");
+        }
+
+        // Task list
+        const list = document.getElementById("taskList");
+        const tasks = data.tasks || [];
+        if (!tasks.length) {
+          list.innerHTML = `<div class="empty-state">目前优先使用上方「Codex 桌面客户端直连」。如果你语音让它新起后台任务，记录也会显示在这里。</div>`;
+          return;
+        }
+
+        const statusMap = {
+          starting: "启动中",
+          running: "Codex 开发中",
+          completed: "已完成",
+          failed: "执行失败",
+          stopped: "已停止"
+        };
+
+        list.innerHTML = tasks.map((t) => {
+          const files = (t.touched_files || []).map((f) => f.split("/").pop()).join("、");
+          const evts = (t.events || []).slice(-8).join("\n");
+          const voiceHtml = t.voice_summary
+            ? `<div class="voice-box"><strong>喵伴语音播报摘要：</strong>${escapeHtml(t.voice_summary)}</div>`
+            : "";
+          return `
+            <article class="task-item">
+              <div class="task-top">
+                <span class="task-id">${escapeHtml(t.id)} · ${escapeHtml(t.project)}</span>
+                <span class="task-badge ${escapeHtml(t.status)}">${statusMap[t.status] || escapeHtml(t.status)}</span>
+              </div>
+              <p class="task-prompt">${escapeHtml(t.prompt)}</p>
+              <div class="task-meta">
+                <span>时间：${escapeHtml(t.created_at)}</span>
+                <span>权限：${escapeHtml(t.sandbox_mode)}</span>
+                ${t.elapsed_sec ? `<span>耗时：${t.elapsed_sec}s</span>` : ""}
+                ${t.session_id ? `<span>会话：${escapeHtml(t.session_id.slice(0, 8))}</span>` : ""}
+                ${files ? `<span>改动：${escapeHtml(files)}</span>` : ""}
+              </div>
+              ${voiceHtml}
+              <div class="task-events">${escapeHtml(evts || t.last_step || "")}</div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      async function refresh() {
+        try {
+          const data = await api("/api/state");
+          renderState(data);
+        } catch (_) {}
+      }
+
+      // Event Listeners
+      document.getElementById("saveCfgBtn").addEventListener("click", async () => {
+        const res = await api("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workdir: document.getElementById("projectSelect").value,
+            sandbox_mode: document.getElementById("sandboxSelect").value,
+            mcp_endpoint: document.getElementById("endpointInput").value.trim()
+          })
+        });
+        if (res.ok) {
+          document.getElementById("endpointInput").value = "";
+          showToast("配置已保存");
+          refresh();
+        } else {
+          showToast(res.error || "保存失败");
+        }
+      });
+
+      document.getElementById("connectBtn").addEventListener("click", async () => {
+        await api("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workdir: document.getElementById("projectSelect").value,
+            sandbox_mode: document.getElementById("sandboxSelect").value
+          })
+        });
+        const ep = document.getElementById("endpointInput").value.trim();
+        const res = await api("/api/bridge/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mcp_endpoint: ep })
+        });
+        if (res.ok) {
+          document.getElementById("endpointInput").value = "";
+          showToast("正在连接小智 MCP 接入点...");
+          refresh();
+        } else {
+          showToast(res.error || "连接失败");
+        }
+      });
+
+      document.getElementById("disconnectBtn").addEventListener("click", async () => {
+        await api("/api/bridge/stop", { method: "POST" });
+        showToast("已断开桥接");
+        refresh();
+      });
+
+      document.getElementById("selftestBtn").addEventListener("click", async () => {
+        showToast("正在执行 MCP 协议自检...");
+        const res = await api("/api/test/selftest", { method: "POST" });
+        if (res.ok) {
+          showToast(`自检通过！已注册 ${res.tool_count} 个 Codex 工具`);
+        } else {
+          showToast("自检失败：" + (res.error || "未知错误"));
+        }
+      });
+
+      document.getElementById("copyPromptBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText(RECOMMENDED_PROMPT)
+          .then(() => showToast("已复制推荐小智人设提示词"))
+          .catch(() => showToast("复制失败，请手动复制"));
+      });
+
+      document.querySelectorAll("[data-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("simPrompt").value = btn.getAttribute("data-sample");
+          document.getElementById("simPrompt").focus();
+        });
+      });
+
+      document.addEventListener("click", async (e) => {
+        const pinBtn = e.target.closest("[data-pin-thread]");
+        if (!pinBtn) return;
+        const tid = pinBtn.getAttribute("data-pin-thread");
+        const res = await api("/api/desktop/select", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ thread_id: tid })
+        });
+        if (res.ok) {
+          showToast("已设为语音默认绑定的 Codex 客户端会话");
+          refresh();
+        }
+      });
+
+      document.getElementById("desktopSendBtn").addEventListener("click", async () => {
+        const message = document.getElementById("simPrompt").value.trim();
+        if (!message) { showToast("请先在上方输入框输入要发给客户端的话"); return; }
+        showToast("正在发送到 Codex 桌面客户端...");
+        const res = await api("/api/desktop/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        showToast(res.voice_reply || res.error || "已发送");
+        refresh();
+      });
+
+      document.getElementById("desktopReplyBtn").addEventListener("click", async () => {
+        const res = await api("/api/desktop/reply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+        showToast(res.voice_reply || "暂无回复");
+      });
+
+      document.getElementById("simRunBtn").addEventListener("click", async () => {
+        const prompt = document.getElementById("simPrompt").value.trim();
+        if (!prompt) { showToast("请先输入一条指令"); return; }
+        const res = await api("/api/test/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, continue_last: false })
+        });
+        showToast(res.voice_reply || res.error || "已发送");
+        refresh();
+      });
+
+      document.getElementById("simContinueBtn").addEventListener("click", async () => {
+        const prompt = document.getElementById("simPrompt").value.trim();
+        if (!prompt) { showToast("请先输入追加要求"); return; }
+        const res = await api("/api/test/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, continue_last: true })
+        });
+        showToast(res.voice_reply || res.error || "已续聊发送");
+        refresh();
+      });
+
+      document.getElementById("simGitBtn").addEventListener("click", async () => {
+        const res = await api("/api/test/git", { method: "POST" });
+        showToast(res.voice_reply || res.error || "完成");
+      });
+
+      document.getElementById("simStopBtn").addEventListener("click", async () => {
+        const res = await api("/api/test/stop", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        showToast(res.voice_reply || "操作完成");
+        refresh();
+      });
+
+      refresh();
+      setInterval(refresh, 2000);
+    })();
+  </script>
+</body>
+</html>
